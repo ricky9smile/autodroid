@@ -21,19 +21,16 @@ jobs:
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
 
-      - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '8.13.1'
+      - name: Fix hardcoded macOS Java path
+        run: |
+          if [ -f "gradle.properties" ]; then
+            sed -i '/org.gradle.java.home/d' gradle.properties
+          fi
 
       - name: Build Debug APK
         run: |
-          if [ -f "./gradlew" ]; then
-            chmod +x gradlew
-            ./gradlew assembleDebug -x lint --stacktrace
-          else
-            gradle assembleDebug -x lint --stacktrace
-          fi
+          chmod +x gradlew
+          ./gradlew assembleDebug -x lint -Dorg.gradle.java.home="$JAVA_HOME"
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
